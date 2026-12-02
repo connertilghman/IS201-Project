@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hiking Utah | Conner</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</head>
+<body>
+
+  <div class="topbar">
+    <a href="../index.html">&larr; Back to my professional site</a>
+    <a href="#gear">Jump to: Gear checklist</a>
+    <a href="#data">Jump to: Trail data</a>
+    <a href="wordle.html">Play Trail Wordle</a>
+  </div>
+
+  <div class="hero" id="top-of-page">
+    <h1>Hiking Utah</h1>
+    <p>Red rock, alpine lakes, and a lot of switchbacks.</p>
+    <img src="../images/trail.svg" alt="Illustration of a winding trail leading to a mountain ridge at sunrise">
+  </div>
+
+  <div class="content">
+
+    <h2>Why I hike</h2>
+    <div class="panel">
+      <p>Hiking is where I do my best thinking. Utah makes it easy: within an hour of Provo you can be in a canyon, on a ridge, or beside an alpine lake.
+        This page collects my favorite trail types, my gear checklist, and some trail data.</p>
+    </div>
+
+    <h2>Trail types I love (ranked)</h2>
+    <ol>
+      <li>Canyon hikes
+        <ul>
+          <li>Shade and water in summer</li>
+          <li>Narrow walls and dramatic light</li>
+        </ul>
+      </li>
+      <li>Alpine lake hikes
+        <ul>
+          <li>Cool air and wildflowers</li>
+          <li>Great turnaround points for a picnic</li>
+        </ul>
+      </li>
+      <li>Summit ridge hikes
+        <ul>
+          <li>Steep climbs with big views</li>
+          <li>Start early to beat afternoon storms</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h2>Watch: Angels Landing, Zion</h2>
+    <div class="video-wrap">
+      <iframe src="https://www.youtube.com/embed/agiKph3FdxM"
+              title="Hiking Angels Landing in Zion National Park"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen></iframe>
+    </div>
+    <p class="footer-note">The video only plays once this page is hosted online (for example, on GitHub Pages).</p>
+
+    <h2 id="gear">Gear checklist</h2>
+    <div class="panel">
+      <ol>
+        <li>Footwear and clothing
+          <ul>
+            <li>Broken-in hiking shoes</li>
+            <li>Layers and a rain jacket</li>
+          </ul>
+        </li>
+        <li>Safety
+          <ul>
+            <li>Water (at least 2 liters)</li>
+            <li>Map or offline trail app</li>
+            <li>First-aid kit and headlamp</li>
+          </ul>
+        </li>
+        <li>Fuel
+          <ul>
+            <li>Trail mix and a real lunch</li>
+          </ul>
+        </li>
+      </ol>
+      <p><a href="#top-of-page">Back to top</a></p>
+    </div>
+
+    <h2 id="data">Trail data</h2>
+    <p>An interactive Tableau dashboard about hiking. Hover, click, and filter to explore it.</p>
+    <div class="tableau-wrap">
+      <tableau-viz id="hikingViz"
+        src="https://public.tableau.com/views/HikingwithTheInformationLab/Dashboard1"
+        toolbar="bottom" hide-tabs>
+      </tableau-viz>
+    </div>
+
+    <h2>Try the game</h2>
+    <p>I built a small word game with AI: <a href="wordle.html">Trail Wordle &rarr;</a></p>
+
+  </div>
+
+  <div class="footer-note">Built from scratch with HTML and CSS. <a href="../index.html">Back to professional site</a></div>
+
+</body>
+</html>

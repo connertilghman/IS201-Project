@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trail Wordle</title>
+<style>
+  :root {
+    --bg: #1f3326; --panel: #2a4535; --text: #f4efe3; --muted: #c9d6cc;
+    --empty: #3c5a48; --border: #5f8a6e;
+    --correct: #3f8f5a; --present: #c79a2b; --absent: #4a5750;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+    font-family: "Trebuchet MS", Verdana, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  header { width: 100%; max-width: 520px; padding: 14px 16px 6px; text-align: center; }
+  h1 { margin: 0; font-size: 1.9rem; color: #ffd98a; letter-spacing: 1px; }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
+  .links { margin-top: 6px; font-size: .9rem; }
+  .links a { color: #9fe0b5; margin: 0 8px; }
+  .stats { display: flex; gap: 14px; justify-content: center; margin: 8px 0; font-size: .9rem; color: var(--muted); }
+  .stats b { color: var(--text); }
+
+  #board { display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px; margin: 8px 0 10px; }
+  .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .tile {
+    width: 56px; height: 56px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.9rem; font-weight: 700; text-transform: uppercase;
+    background: var(--empty); border: 2px solid var(--border); border-radius: 6px;
+  }
+  .tile.filled { border-color: #d9e4dc; animation: pop .1s ease-in-out; }
+  .tile.flip { animation: flip .5s ease forwards; }
+  .tile.correct { background: var(--correct); border-color: var(--correct); }
+  .tile.present { background: var(--present); border-color: var(--present); }
+  .tile.absent  { background: var(--absent);  border-color: var(--absent); }
+  .row.shake { animation: shake .4s; }
+  @keyframes pop { 50% { transform: scale(1.12); } }
+  @keyframes flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+  @keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+
+  #message { min-height: 28px; font-weight: 700; color: #ffd98a; text-align: center; padding: 0 12px; }
+  #hint { min-height: 22px; color: var(--muted); font-style: italic; text-align: center; padding: 0 12px; }
+
+  #keyboard { width: 100%; max-width: 520px; padding: 6px 6px 16px; }
+  .krow { display: flex; justify-content: center; gap: 5px; margin-bottom: 6px; }
+  .key {
+    flex: 1; max-width: 44px; height: 54px; border: 0; border-radius: 6px; cursor: pointer;
+    background: #4c6b58; color: var(--text); font-weight: 700; font-size: 1rem; text-transform: uppercase;
+  }
+  .key.wide { max-width: 66px; font-size: .8rem; }
+  .key.correct { background: var(--correct); }
+  .key.present { background: var(--present); }
+  .key.absent  { background: var(--absent); opacity: .75; }
+  .key:focus-visible, .btn:focus-visible { outline: 3px solid #ffd98a; }
+
+  .controls { display: flex; gap: 10px; margin-bottom: 8px; }
+  .btn {
+    background: var(--panel); color: var(--text); border: 2px solid var(--border);
+    border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .btn:hover { border-color: #ffd98a; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  @media (max-width: 420px) { .tile { width: 48px; height: 48px; font-size: 1.6rem; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>TRAIL WORDLE</h1>
+  <p class="sub">Guess the 5-letter hiking word in 6 tries.</p>
+  <div class="links"><a href="hiking.html">&larr; Back to Hiking page</a><a href="../index.html">Professional site</a></div>
+</header>
+
+<div class="stats" aria-live="polite">
+  <span>Played: <b id="sPlayed">0</b></span>
+  <span>Wins: <b id="sWins">0</b></span>
+  <span>Streak: <b id="sStreak">0</b></span>
+  <span>Best: <b id="sBest">0</b></span>
+</div>
+
+<div id="message" role="status" aria-live="polite"></div>
+<div id="board" aria-label="Game board"></div>
+<div id="hint"></div>
+
+<div class="controls">
+  <button class="btn" id="hintBtn" disabled>Get a hint (after 3 guesses)</button>
+  <button class="btn" id="newBtn">New trail</button>
+  <button class="btn" id="shareBtn" style="display:none">Copy result</button>
+</div>
+
+<div id="keyboard" aria-label="On-screen keyboard"></div>
+
+<script>
+(function () {
+  // Hiking-themed answers, each with a hint revealed after 3 guesses.
+  var WORDS = [
+    ["TRAIL","A marked path through the outdoors."],
+    ["RIDGE","The narrow top of a mountain range."],
+    ["CLIFF","A steep rock face you do not want to fall from."],
+    ["CREEK","A small stream you might hop across."],
+    ["BOOTS","Sturdy footwear worn on the trail."],
+    ["HIKER","Someone walking for the fun of it."],
+    ["CAMPS","Where you sleep after a long day outside."],
+    ["FERNS","Green plants that love shady forest floors."],
+    ["MOOSE","Huge antlered mammal of northern forests."],
+    ["EAGLE","Large bird of prey soaring over canyons."],
+    ["RIVER","Large flowing water that carves canyons."],
+    ["SLOPE","The incline you climb on the way up."],
+    ["ROUTE","The planned path from start to finish."],
+    ["SCOUT","Go ahead to check out the way."],
+    ["BASIN","A bowl-shaped valley."],
+    ["ASPEN","White-barked tree with leaves that shimmer gold in fall."],
+    ["CEDAR","Fragrant evergreen common in canyon country."],
+    ["PINES","Needle-leaved trees found on high slopes."],
+    ["VISTA","A wide, beautiful view."],
+    ["LODGE","A rustic place to stay in the mountains."],
+    ["STEEP","Describes a hard, sharply rising climb."],
+    ["TENTS","Fabric shelters for backcountry nights."],
+    ["WOODS","Forest, in casual speech."],
+    ["BLAZE","A painted mark on a tree showing the trail."],
+    ["CAIRN","A stack of stones marking the route."],
+    ["GORGE","A deep, narrow valley with steep walls."],
+    ["BEARS","Large animals you store your food away from."],
+    ["DUNES","Hills of sand shaped by wind."],
+    ["STONE","A rock, small enough to pick up."],
+    ["WATER","Carry plenty of this on every hike."]
+  ];
+
+  var MAX_TRIES = 6, LEN = 5;
+  var board = document.getElementById("board");
+  var kb = document.getElementById("keyboard");
+  var msg = document.getElementById("message");
+  var hintEl = document.getElementById("hint");
+  var hintBtn = document.getElementById("hintBtn");
+  var newBtn = document.getElementById("newBtn");
+  var shareBtn = document.getElementById("shareBtn");
+
+  var answer, hintText, row, col, over, busy, results;
+  var stats = { played: 0, wins: 0, streak: 0, best: 0 };
+
+  // localStorage can be blocked or empty, so every access is wrapped.
+  function loadStats() {
+    try { var s = JSON.parse(localStorage.getItem("trailWordleStats")); if (s) stats = s; } catch (e) {}
+    renderStats();
+  }
+  function saveStats() { try { localStorage.setItem("trailWordleStats", JSON.stringify(stats)); } catch (e) {} }
+  function renderStats() {
+    document.getElementById("sPlayed").textContent = stats.played;
+    document.getElementById("sWins").textContent = stats.wins;
+    document.getElementById("sStreak").textContent = stats.streak;
+    document.getElementById("sBest").textContent = stats.best;
+  }
+
+  function buildBoard() {
+    board.innerHTML = "";
+    for (var r = 0; r < MAX_TRIES; r++) {
+      var rowEl = document.createElement("div");
+      rowEl.className = "row";
+      for (var c = 0; c < LEN; c++) {
+        var t = document.createElement("div");
+        t.className = "tile";
+        rowEl.appendChild(t);
+      }
+      board.appendChild(rowEl);
+    }
+  }
+
+  function buildKeyboard() {
+    kb.innerHTML = "";
+    var layout = ["qwertyuiop", "asdfghjkl", "!zxcvbnm<"];
+    layout.forEach(function (letters) {
+      var kr = document.createElement("div");
+      kr.className = "krow";
+      letters.split("").forEach(function (ch) {
+        var b = document.createElement("button");
+        b.className = "key";
+        if (ch === "!") { b.textContent = "Enter"; b.dataset.key = "Enter"; b.classList.add("wide"); }
+        else if (ch === "<") { b.textContent = "Del"; b.dataset.key = "Backspace"; b.classList.add("wide"); b.setAttribute("aria-label", "Delete"); }
+        else { b.textContent = ch; b.dataset.key = ch; }
+        b.addEventListener("click", function () { handleKey(b.dataset.key); });
+        kr.appendChild(b);
+      });
+      kb.appendChild(kr);
+    });
+  }
+
+  function newGame() {
+    var pick = WORDS[Math.floor(Math.random() * WORDS.length)];
+    answer = pick[0]; hintText = pick[1];
+    row = 0; col = 0; over = false; busy = false; results = [];
+    msg.textContent = ""; hintEl.textContent = "";
+    hintBtn.disabled = true; shareBtn.style.display = "none";
+    buildBoard(); buildKeyboard();
+  }
+
+  function tile(r, c) { return board.children[r].children[c]; }
+
+  function showMessage(text, ms) {
+    msg.textContent = text;
+    if (ms) setTimeout(function () { if (msg.textContent === text) msg.textContent = ""; }, ms);
+  }
+
+  function handleKey(k) {
+    if (over || busy) return;
+    if (k === "Enter") return submit();
+    if (k === "Backspace") {
+      if (col > 0) { col--; var t = tile(row, col); t.textContent = ""; t.classList.remove("filled"); }
+      return;
+    }
+    if (/^[a-zA-Z]$/.test(k) && col < LEN) {
+      var t2 = tile(row, col);
+      t2.textContent = k.toUpperCase();
+      t2.classList.add("filled");
+      col++;
+    }
+  }
+
+  function submit() {
+    if (col < LEN) {
+      board.children[row].classList.add("shake");
+      var r0 = board.children[row];
+      setTimeout(function () { r0.classList.remove("shake"); }, 400);
+      return showMessage("Not enough letters", 1200);
+    }
+    var guess = "";
+    for (var i = 0; i < LEN; i++) guess += tile(row, i).textContent;
+
+    // Two-pass scoring so repeated letters are handled correctly.
+    var status = Array(LEN).fill("absent");
+    var counts = {};
+    for (var a = 0; a < LEN; a++) {
+      if (guess[a] === answer[a]) status[a] = "correct";
+      else counts[answer[a]] = (counts[answer[a]] || 0) + 1;
+    }
+    for (var b = 0; b < LEN; b++) {
+      if (status[b] !== "correct" && counts[guess[b]] > 0) { status[b] = "present"; counts[guess[b]]--; }
+    }
+
+    busy = true;
+    var thisRow = row;
+    status.forEach(function (s, idx) {
+      var t = tile(thisRow, idx);
+      setTimeout(function () {
+        t.classList.add("flip");
+        setTimeout(function () { t.classList.add(s); colorKey(guess[idx], s); }, 250);
+      }, idx * 280);
+    });
+
+    var emoji = status.map(function (s) { return s === "correct" ? "🟩" : s === "present" ? "🟨" : "⬛"; }).join("");
+    results.push(emoji);
+
+    setTimeout(function () {
+      busy = false;
+      if (guess === answer) return endGame(true);
+      row++; col = 0;
+      if (row === 3) { hintBtn.disabled = false; hintBtn.textContent = "Get a hint"; }
+      if (row === MAX_TRIES) endGame(false);
+    }, LEN * 280 + 350);
+  }
+
+  function colorKey(letter, s) {
+    var rank = { absent: 1, present: 2, correct: 3 };
+    var btn = kb.querySelector('[data-key="' + letter.toLowerCase() + '"]');
+    if (!btn) return;
+    var cur = btn.classList.contains("correct") ? "correct" : btn.classList.contains("present") ? "present" : btn.classList.contains("absent") ? "absent" : null;
+    if (cur && rank[cur] >= rank[s]) return;
+    btn.classList.remove("absent", "present", "correct");
+    btn.classList.add(s);
+  }
+
+  function endGame(won) {
+    over = true;
+    stats.played++;
+    if (won) { stats.wins++; stats.streak++; if (stats.streak > stats.best) stats.best = stats.streak; }
+    else { stats.streak = 0; }
+    saveStats(); renderStats();
+    showMessage(won ? "You reached the summit in " + (row + 1) + "! 🏔️" : "Lost the trail. The word was " + answer + ".");
+    hintBtn.disabled = true;
+    shareBtn.style.display = "";
+  }
+
+  hintBtn.addEventListener("click", function () {
+    hintEl.textContent = "Hint: " + hintText;
+    hintBtn.disabled = true;
+  });
+  newBtn.addEventListener("click", function () { newBtn.blur(); newGame(); });
+  shareBtn.addEventListener("click", function () {
+    var text = "Trail Wordle " + (results[results.length - 1] === "🟩🟩🟩🟩🟩" ? results.length : "X") + "/" + MAX_TRIES + "\n" + results.join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showMessage("Result copied!", 1500); }, function () { showMessage(text); });
+    } else { showMessage("Copy not supported here."); }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Enter" && document.activeElement && document.activeElement.tagName === "BUTTON") return;
+    if (e.key === "Enter" || e.key === "Backspace" || /^[a-zA-Z]$/.test(e.key)) handleKey(e.key);
+  });
+
+  loadStats();
+  newGame();
+})();
+</script>
+</body>
+</html>

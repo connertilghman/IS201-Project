@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-label="Illustration of a winding trail leading to a mountain ridge at sunrise">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6b26b"/>
+      <stop offset="0.55" stop-color="#fbe3b5"/>
+      <stop offset="1" stop-color="#fdf3dc"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="400" fill="url(#sky)"/>
+  <circle cx="590" cy="150" r="48" fill="#fff4d6" opacity="0.95"/>
+  <polygon points="0,300 150,150 260,250 380,110 520,260 650,170 800,290 800,400 0,400" fill="#7a8f9e"/>
+  <polygon points="0,330 120,230 230,300 360,200 500,310 640,240 800,320 800,400 0,400" fill="#4f6b5c"/>
+  <polygon points="0,370 160,300 300,350 450,290 620,350 800,310 800,400 0,400" fill="#2f4a3a"/>
+  <path d="M430 400 C 470 370, 360 350, 410 325 C 450 305, 380 295, 420 280 C 445 270, 420 262, 440 255"
+        fill="none" stroke="#f3e2c0" stroke-width="10" stroke-linecap="round"/>
+  <g fill="#1f3326">
+    <polygon points="90,380 110,320 130,380"/>
+    <polygon points="130,385 155,310 180,385"/>
+    <polygon points="660,385 685,315 710,385"/>
+    <polygon points="705,380 725,325 745,380"/>
+  </g>
+</svg>

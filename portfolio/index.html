@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conner | Portfolio</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .hero { background: linear-gradient(135deg, #1f3a5f 0%, #2d5a87 100%); color: #fff; padding: 5rem 0; }
+    .hero .lead { color: #e3edf7; }
+    .avatar { width: 160px; height: 160px; border-radius: 50%; background: #fff; color: #1f3a5f;
+              display: flex; align-items: center; justify-content: center; font-size: 4rem; font-weight: 700; }
+    .feature-card { border: 0; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+  </style>
+</head>
+<body class="bg-light">
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="index.html">Conner</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link active" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="resume.html">Résumé</a></li>
+          <li class="nav-item"><a class="nav-link" href="index.html#work">Work</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="row align-items-center g-4">
+        <div class="col-md-3 d-flex justify-content-center">
+          <div class="avatar" aria-hidden="true">C</div>
+        </div>
+        <div class="col-md-9">
+          <h1 class="display-5 fw-bold">Hi, I'm Conner.</h1>
+          <p class="lead mb-4">Professional writing student who turns complicated ideas into clear, useful writing.
+            I'm interested in technical communication, content strategy, and how information systems shape the way we work.</p>
+          <a class="btn btn-light btn-lg me-2" href="resume.html">View my résumé</a>
+          <a class="btn btn-outline-light btn-lg" href="#work">See my work</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-5">
+    <section id="about" class="mb-5">
+      <h2 class="h3 mb-3">About me</h2>
+      <p>I study actuarial science, where I practice analyzing data and communicating results clearly.</p>
+      <p>I like projects where clarity matters and where good structure saves the reader time.</p>
+    </section>
+
+    <section id="work" class="mb-5">
+      <h2 class="h3 mb-4">Selected work</h2>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card feature-card h-100">
+            <div class="card-body">
+              <h3 class="h5 card-title">Technical Documentation</h3>
+              <p class="card-text">A step-by-step user guide written for non-technical readers, tested with real users and revised for clarity.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card feature-card h-100">
+            <div class="card-body">
+              <h3 class="h5 card-title">Content Strategy Proposal</h3>
+              <p class="card-text">A proposal that audits an organization's website and recommends changes to structure, tone, and navigation.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card feature-card h-100">
+            <div class="card-body">
+              <h3 class="h5 card-title">Feature Article</h3>
+              <p class="card-text">A researched long-form article with interviews, a clear narrative arc, and an editor-reviewed final draft.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="text-muted small mt-3 mb-0">These three cards are sample projects. Swap in your own titles and descriptions.</p>
+    </section>
+
+    <section id="skills">
+      <h2 class="h3 mb-3">What I bring</h2>
+      <ul class="list-group">
+        <li class="list-group-item">Clear, audience-focused writing and editing</li>
+        <li class="list-group-item">Web basics: HTML, CSS, and Bootstrap</li>
+        <li class="list-group-item">Working with data and information systems (SQL, ERDs, Tableau)</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="bg-dark text-light py-4">
+    <div class="container d-flex flex-wrap justify-content-between">
+      <span>&copy; 2026 Conner</span>
+      <a class="link-light" href="resume.html">Résumé</a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
